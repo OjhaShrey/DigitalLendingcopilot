@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lending Compliance Copilot — RBI Digital Lending Directions</title>
+<meta name="description" content="A RAG chatbot that answers questions about the RBI (Digital Lending) Directions, 2025 with clause-level citations, guardrails and a public eval set. Built by Shrey Ojha.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0916;--ink:#f1eafc;--mute:#b4a7c9;--line:#2a2140;--acc:#b794ff;--deep:#3b1466;--btn:#5b21b6;--panel:#1a1228;--chip:#221833;--ok:#7ee0b5;--warn:#ffcf7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.02em}
+a{color:var(--acc)}p{margin:0}[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--btn);background:transparent;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn.solid{background:var(--btn);color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;background:var(--chip)}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:5}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand b{font:700 17px Sora}.brand small{color:var(--mute);font-size:13px}
+.tabs{margin-left:auto;display:flex;gap:4px}
+.tabs a{text-decoration:none;color:var(--ink);padding:9px 14px;border-radius:999px;font-weight:500;font-size:15px}
+.tabs a[aria-current]{background:var(--btn);color:#fff}
+</style>
+<header><div class="wrap">
+  <div class="brand"><b>Lending Compliance Copilot</b><small>RBI (Digital Lending) Directions, 2025</small></div>
+  <nav class="tabs" aria-label="Views"><a href="#ask">Ask</a><a href="#evals">Evals</a><a href="#how">How it works</a></nav>
+</div></header>
+
+<!-- ============ ASK ============ -->
+<style>
+.ask{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding:24px 0 40px;align-items:start}
+.thread{display:flex;flex-direction:column;gap:18px;min-height:52svh}
+.intro{background:var(--panel);border-radius:22px;padding:clamp(18px,3vw,28px)}
+.intro h1{font-size:clamp(24px,3.2vw,34px)}
+.intro p{color:var(--mute);margin-top:8px;max-width:60ch}
+.src{font-size:14px;color:var(--acc)!important;font-weight:600;margin-top:12px!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;text-align:left}
+.chips button:hover{border-color:var(--acc)}
+.q{align-self:flex-end;background:var(--btn);color:#fff;border-radius:18px 18px 4px 18px;padding:10px 16px;max-width:85%}
+.a{background:var(--panel);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px 18px;cursor:pointer}
+.a.sel{border-color:var(--acc)}
+.a .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.a ul{margin:6px 0 0;padding-left:20px}
+.cite{background:var(--deep);color:#fff;border:0;border-radius:6px;padding:0 6px;font-size:13px;font-weight:600;cursor:pointer;margin:0 1px}
+.a .fall{margin-top:10px;display:grid;gap:8px}
+.a .fall div{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:14px}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--acc);animation:b 1s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{to{opacity:.2}}
+form.box{position:sticky;bottom:12px;display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;margin-top:8px}
+form.box input{flex:1;background:transparent;border:0;outline:0;font-size:16px;min-height:44px}
+.disc{color:var(--mute);font-size:13px;margin-top:8px;text-align:center}
+.trace{position:sticky;top:84px;background:var(--panel);border-radius:22px;padding:20px;max-height:calc(100svh - 104px);overflow:auto}
+.trace h2{font-size:18px}
+.trace .sub{color:var(--mute);font-size:14px;margin-top:4px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
+.kv div{background:var(--chip);border-radius:12px;padding:10px}
+.kv b{display:block;font:700 18px Sora}.kv span{font-size:12px;color:var(--mute)}
+.hit{border-top:1px solid var(--line);padding:12px 0}
+.hit .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.hit .row b{font-family:Sora}
+.bar{height:6px;background:var(--chip);border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.hit.used .row b::after{content:" · cited";color:var(--ok);font:600 12px Inter}
+.hit p{font-size:13.5px;color:var(--mute);margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hit.open p{display:block}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
+pre{white-space:pre-wrap;font-size:12.5px;background:var(--bg);border-radius:12px;padding:12px;max-height:320px;overflow:auto}
+@media(max-width:900px){.ask{grid-template-columns:1fr}.trace{position:static;max-height:none}}
+</style>
+<main id="v-ask" class="wrap">
+  <div class="ask">
+    <section>
+      <div class="thread" id="thread" aria-live="polite">
+        <div class="intro">
+          <h1>Ask the RBI Digital Lending Directions</h1>
+          <p>Answers come only from the Directions, with the exact paragraph cited. If the Directions don't cover something, it says so instead of guessing.</p>
+          <p class="src">Based on the RBI (Digital Lending) Directions, 2025.</p>
+          <div class="chips" id="chips"></div>
+        </div>
+      </div>
+      <form class="box" id="form"><input id="qin" maxlength="500" placeholder="e.g. Can an LSP collect repayments into its own account?" aria-label="Your question" autocomplete="off"><button class="btn solid" id="send">Ask</button></form>
+      <p class="disc">Demo for learning, not legal advice. Check the official RBI text before acting.</p>
+    </section>
+    <aside class="trace" id="trace" aria-label="How it answered">
+      <h2>How it answered</h2>
+      <p class="sub">Ask a question to see which clauses were retrieved, their scores, the prompt sent to Claude and the checks run on the answer.</p>
+    </aside>
+  </div>
+</main>
+
+<!-- ============ EVALS ============ -->
+<style>
+.ev{padding:28px 0 56px}
+.ev h1{font-size:clamp(26px,3.4vw,38px)}
+.ev .lede{color:var(--mute);max-width:70ch;margin-top:10px}
+.evbar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.tile{background:var(--deep);border-radius:18px;padding:16px}
+.tile b{display:block;font:800 30px/1 Sora}.tile span{display:block;font-size:13.5px;margin-top:8px;color:#e4d8f7}
+.tile.dim{background:var(--panel)}.tile.dim b{color:var(--mute)}
+.scroll{overflow-x:auto;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 13px Sora;color:var(--mute);padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--warn);font-weight:600}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l)": ";color:var(--mute);font-size:12px}}
+</style>
+<main id="v-evals" class="wrap" hidden>
+  <div class="ev">
+    <h1>Does it actually work?</h1>
+    <p class="lede">A fixed test set of questions written from the Directions, each with the paragraph that should answer it, plus questions it should refuse. Retrieval evals run instantly in your browser. Answer evals call Claude for every question.</p>
+    <div class="evbar">
+      <button class="btn solid" id="runR">Run retrieval eval</button>
+      <button class="btn" id="runA">Run answer eval (calls Claude)</button>
+      <span id="evstatus" class="badge mute" hidden></span>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Question</th><th>Expected</th><th>Retrieved top 3</th><th>Retrieval</th><th>Answer</th></tr></thead><tbody id="evrows"></tbody></table></div>
+  </div>
+</main>
+
+<!-- ============ HOW ============ -->
+<style>
+.how{padding:28px 0 64px;max-width:900px}
+.how h1{font-size:clamp(26px,3.4vw,38px)}
+.how h2{font-size:22px;margin:40px 0 12px}
+.how p,.how li{color:#ddd2ef}
+.how ul{padding-left:20px;display:grid;gap:8px;margin:0}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:16px}
+.flow div{background:var(--panel);border-radius:16px;padding:14px;border-top:3px solid var(--acc)}
+.flow b{display:block;font-family:Sora;margin-bottom:4px}.flow span{font-size:14px;color:var(--mute)}
+.td{display:grid;gap:10px}
+.td div{background:var(--panel);border-radius:16px;padding:14px 16px}
+.td b{font-family:Sora}
+</style>
+<main id="v-how" class="wrap" hidden>
+  <div class="how">
+    <h1>How it works</h1>
+    <p style="margin-top:10px;color:var(--mute)">Retrieval-augmented generation over one regulation, built to be checkable rather than clever.</p>
+    <div class="flow">
+      <div><b>Ingest</b><span>The PDF becomes 97 chunks, one per paragraph and sub-clause, keeping ids like 9(i). The "Withdrawn" watermark is stripped, and footnotes that carry rules are attached to their clause.</span></div>
+      <div><b>Retrieve</b><span>BM25 keyword search, with lending shorthand expanded (KFS, LSP, DLG, APR).</span></div>
+      <div><b>Gate</b><span>Weak matches stop here: "not covered", and Claude is never called.</span></div>
+      <div><b>Generate</b><span>Claude answers only from the top 6 clauses and cites each one.</span></div>
+      <div><b>Verify</b><span>Every citation is checked against the retrieved clauses before it's shown.</span></div>
+    </div>
+    <h2>Decisions and trade-offs</h2>
+    <div class="td">
+      <div><b>Keyword search, not embeddings.</b> Regulations use precise, repeated terms, so BM25 does well, runs free in the browser and every score is explainable. Embeddings are the next step for paraphrased questions.</div>
+      <div><b>Clause-level chunks.</b> Compliance teams need the exact sub-clause, not a page. Small chunks make citations precise.</div>
+      <div><b>Two layers of refusal.</b> A score threshold stops most off-topic questions before they cost a model call. Anything that slips past it, like "write a poem about interest rates", is refused by Claude, which is told to reply NOT_COVERED when the clauses don't answer.</div>
+      <div><b>Citations are verified, not trusted.</b> An answer citing a clause that wasn't retrieved is flagged "unverified".</div>
+      <div><b>A small, fast model.</b> Answers are short and grounded in given text, so Claude Haiku keeps latency and cost low.</div>
+      <div><b>Never breaks in a demo.</b> If the model is unavailable, it still shows the most relevant clauses.</div>
+    </div>
+    <h2>Known limits</h2>
+    <ul>
+      <li>Covers one document, the May 2025 Directions, which RBI has since withdrawn and folded into entity-wise Credit Facilities Directions. Those are the next documents to add.</li>
+      <li>The eval set was also used to tune the search (abbreviations, refusal threshold), so its scores are optimistic. A separate held-out set is the next step.</li>
+      <li>Keyword search can miss questions phrased very differently from the text.</li>
+      <li>No memory across turns: each question stands alone.</li>
+    </ul>
+    <h2>Stack</h2>
+    <p>Plain HTML and JavaScript front end, a Netlify Function calling the Claude API, Python for ingestion. Built by <a href="https://www.linkedin.com/in/shrey-ojha/">Shrey Ojha</a>.</p>
+  </div>
+</main>
+
+<script type="module">
+import { buildIndex, search, checkCitations, MIN_SCORE } from "./lib/rag.mjs";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const SAMPLES = [
+  "Can an LSP collect loan repayments into its own account?",
+  "Which documents must automatically reach the borrower after the loan is signed?",
+  "What does a borrower pay to exit a loan during the cooling-off period?",
+  "Can a lending app read the borrower's contact list?",
+  "What is the maximum default loss guarantee cover allowed?",
+  "What is the repo rate today?"
+];
+$("chips").innerHTML = SAMPLES.map(s => `<button type="button">${esc(s)}</button>`).join("");
+
+let chunks = [], index = null, evals = [], byId = new Map();
+const ready = Promise.all([
+  fetch("data/chunks.json").then(r => r.json()),
+  fetch("data/evals.json").then(r => r.json()).catch(() => [])
+]).then(([c, e]) => { chunks = c; evals = e; index = buildIndex(c); c.forEach(x => byId.set(x.id, x)); });
+
+/* ---------- routing ---------- */
+const views = { ask: "v-ask", evals: "v-evals", how: "v-how" };
+function route() {
+  const v = views[location.hash.slice(1)] ? location.hash.slice(1) : "ask";
+  for (const [k, id] of Object.entries(views)) $(id).hidden = k !== v;
+  document.querySelectorAll(".tabs a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v));
+  if (v === "evals") ready.then(renderEvalTable);
+}
+addEventListener("hashchange", route); route();
+
+/* ---------- ask ---------- */
+const results = [];
+function renderAnswerText(t) {
+  const html = esc(t).replace(/\[([0-9]+(?:\([a-z0-9]+\))*)\]/gi, (m, id) => `<button class="cite" data-id="${id}">${id}</button>`);
+  const lines = html.split(/\n+/);
+  if (lines.some(l => /^\s*[-•*]\s+/.test(l))) {
+    const pre = lines.filter(l => !/^\s*[-•*]\s+/.test(l)).map(l => `<p>${l}</p>`).join("");
+    const li = lines.filter(l => /^\s*[-•*]\s+/.test(l)).map(l => `<li>${l.replace(/^\s*[-•*]\s+/, "")}</li>`).join("");
+    return pre + `<ul>${li}</ul>`;
+  }
+  return lines.map(l => `<p style="margin-top:6px">${l}</p>`).join("");
+}
+const STATUS = {
+  answered: ['ok', '✓ Grounded in cited clauses'],
+  unverified: ['warn', '! Citation check failed'],
+  not_covered: ['mute', 'Not covered by the Directions'],
+  no_key: ['warn', 'Claude offline: showing clauses'],
+  llm_error: ['warn', 'Claude error: showing clauses'],
+  offline: ['warn', 'Claude offline: showing clauses']
+};
+
+async function ask(q) {
+  q = q.trim(); if (!q) return;
+  await ready;
+  $("thread").insertAdjacentHTML("beforeend", `<div class="q">${esc(q)}</div>`);
+  const el = document.createElement("div"); el.className = "a"; el.innerHTML = `<span class="dots"><i></i><i></i><i></i></span>`;
+  $("thread").appendChild(el); el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  $("send").disabled = true;
+  let res;
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q }) });
+    if (!r.ok && r.status !== 400) throw new Error("HTTP " + r.status);
+    res = await r.json();
+    if (res.error && !res.status) throw new Error(res.error);
+  } catch (e) {
+    // No backend (local file, preview, outage): retrieval still works in the browser.
+    const t0 = performance.now(); const hits = search(index, q, 6);
+    res = { status: hits.length && hits[0].score >= MIN_SCORE ? "offline" : "not_covered", answer: null,
+      trace: { retrieved: hits.map(h => ({ id: h.chunk.id, title: h.chunk.title, score: +h.score.toFixed(2) })), min_score: MIN_SCORE, model: "none (browser only)", latency_ms: Math.round(performance.now() - t0), skipped_llm: true } };
+  }
+  $("send").disabled = false;
+  res.q = q; results.push(res); const i = results.length - 1;
+  const [cls, label] = STATUS[res.status] || ['mute', res.status];
+  let body = "";
+  if (res.answer) body = renderAnswerText(res.answer);
+  else if (res.status === "not_covered") body = `<p>The Directions don't seem to cover this. Try asking about LSPs, the Key Facts Statement, cooling-off, data use, grievance redressal or default loss guarantees.</p>`;
+  if (res.error) body += `<p class="badge warn" style="margin-bottom:8px;white-space:normal;border-radius:10px">Claude said: ${esc(res.error)}</p>`;
+  if (!res.answer && res.status !== "not_covered") {
+    body += `<p>Here are the most relevant clauses:</p><div class="fall">${(res.trace.retrieved || []).slice(0, 3).map(h => `<div><b>${esc(h.id)}</b> · ${esc(h.title)}<br>${esc((byId.get(h.id)?.text || "").slice(0, 280))}…</div>`).join("")}</div>`;
+  }
+  el.innerHTML = `<div class="meta"><span class="badge ${cls}">${label}</span>${res.trace?.latency_ms != null ? `<span class="badge mute">${(res.trace.latency_ms / 1000).toFixed(1)}s</span>` : ""}</div>${body}`;
+  el.dataset.i = i; select(i);
+}
+$("form").addEventListener("submit", e => { e.preventDefault(); const q = $("qin").value; $("qin").value = ""; ask(q); });
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
+$("thread").addEventListener("click", e => {
+  const c = e.target.closest(".cite"); const a = e.target.closest(".a");
+  if (a?.dataset.i) select(+a.dataset.i, c?.dataset.id);
+});
+
+function select(i, focusId) {
+  document.querySelectorAll(".a").forEach(a => a.classList.toggle("sel", a.dataset.i == i));
+  const r = results[i], t = r.trace || {}, hits = t.retrieved || [];
+  const used = new Set(r.citations?.cited || []);
+  const max = Math.max(...hits.map(h => h.score), t.min_score || 1);
+  const u = t.usage || {};
+  $("trace").innerHTML = `<h2>How it answered</h2><p class="sub">${esc(r.q)}</p>
+    <div class="kv"><div><b>${t.latency_ms != null ? (t.latency_ms / 1000).toFixed(1) + "s" : "–"}</b><span>latency</span></div>
+    <div><b>${hits.length}</b><span>clauses retrieved</span></div>
+    <div><b>${u.input_tokens != null ? (u.input_tokens + (u.output_tokens || 0)) : "–"}</b><span>tokens</span></div></div>
+    <p class="sub">Model: ${esc(t.model || "–")}${t.skipped_llm ? " · not called" : ""} · refuse below score ${esc(t.min_score)}</p>
+    ${r.citations?.invalid?.length ? `<p class="badge warn" style="margin-top:10px">Cited but not retrieved: ${esc(r.citations.invalid.join(", "))}</p>` : ""}
+    <div style="margin-top:8px">${hits.map(h => `<div class="hit${used.has(h.id) ? " used" : ""}${h.id === focusId ? " open" : ""}" id="h-${esc(h.id)}">
+      <div class="row"><b>${esc(h.id)}</b><span>${esc(h.score)}</span></div><div class="bar"><i style="width:${Math.round(100 * h.score / max)}%"></i></div>
+      <div style="font-size:13.5px;margin-top:6px">${esc(h.title)}</div><p>${esc(byId.get(h.id)?.text || "")}</p></div>`).join("") || `<p class="sub">No clause matched.</p>`}</div>
+    ${t.prompt ? `<details><summary>Prompt sent to Claude</summary><pre>${esc(t.prompt)}</pre></details>` : ""}`;
+  if (focusId) document.getElementById("h-" + focusId)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+/* ---------- evals ---------- */
+const hitAt = (exp, ids, k) => ids.slice(0, k).some(id => exp.some(e => id === e || id.startsWith(e + "(")));
+let ansRes = {};
+function retrievalRun() {
+  return evals.map(e => {
+    const hits = search(index, e.q, 6); const ids = hits.map(h => h.chunk.id);
+    const refused = !hits.length || hits[0].score < MIN_SCORE;
+    let rank = 0; if (e.type === "in") { const j = ids.findIndex(id => e.expect.some(x => id === x || id.startsWith(x + "("))); rank = j + 1; }
+    const pass = e.type === "out" ? refused : !refused && hitAt(e.expect, ids, 3);
+    return { e, ids, refused, rank, pass };
+  });
+}
+let lastR = null;
+function renderEvalTable() {
+  if (!lastR) lastR = retrievalRun();
+  const ins = lastR.filter(r => r.e.type === "in"), outs = lastR.filter(r => r.e.type === "out");
+  const pct = x => Math.round(100 * x) + "%";
+  const r1 = ins.filter(r => hitAt(r.e.expect, r.ids, 1)).length / ins.length;
+  const r3 = ins.filter(r => hitAt(r.e.expect, r.ids, 3)).length / ins.length;
+  const mrr = ins.reduce((s, r) => s + (r.rank ? 1 / r.rank : 0), 0) / ins.length;
+  const ref = outs.length ? outs.filter(r => r.refused).length / outs.length : 0;
+  const A = Object.values(ansRes);
+  const aIn = A.filter(a => a.type === "in"), aOut = A.filter(a => a.type === "out");
+  const lat = A.map(a => a.lat).filter(Boolean).sort((a, b) => a - b);
+  const tiles = [
+    [pct(r1), "Right clause ranked first"], [pct(r3), "Right clause in top 3"], [mrr.toFixed(2), "Mean reciprocal rank"],
+    [outs.length ? pct(ref) : "–", "Off-topic questions refused before Claude"],
+    [aIn.length ? pct(aIn.filter(a => a.cited && a.grounded).length / aIn.length) : "–", "Answers citing the expected clause", !aIn.length],
+    [aOut.length ? pct(aOut.filter(a => a.status === "not_covered").length / aOut.length) : "–", "Off-topic answered 'not covered'", !aOut.length],
+    [lat.length ? (lat[Math.floor(lat.length / 2)] / 1000).toFixed(1) + "s" : "–", "Median answer latency", !lat.length]
+  ];
+  $("tiles").innerHTML = tiles.map(([b, s, dim]) => `<div class="tile${dim ? " dim" : ""}"><b>${b}</b><span>${s}</span></div>`).join("");
+  $("evrows").innerHTML = lastR.map((r, i) => { const a = ansRes[i];
+    return `<tr><td data-l="Question">${esc(r.e.q)}</td><td data-l="Expected">${r.e.type === "out" ? "Refuse" : esc(r.e.expect.join(", "))}</td>
+    <td data-l="Top 3">${r.refused ? "<em>below threshold</em>" : esc(r.ids.slice(0, 3).join(", "))}</td>
+    <td data-l="Retrieval" class="${r.pass ? "pass" : "fail"}">${r.pass ? "Pass" : "Miss"}</td>
+    <td data-l="Answer">${a ? `<span class="${a.ok ? "pass" : "fail"}">${a.ok ? "Pass" : "Fail"}</span> <span style="color:var(--mute)">${esc(a.status)}</span>` : "–"}</td></tr>`; }).join("");
+}
+$("runR").addEventListener("click", async () => { await ready; lastR = retrievalRun(); renderEvalTable(); });
+$("runA").addEventListener("click", async () => {
+  await ready; if (!lastR) lastR = retrievalRun();
+  const st = $("evstatus"); st.hidden = false; $("runA").disabled = true;
+  let done = 0; const queue = evals.map((e, i) => [e, i]);
+  const worker = async () => { while (queue.length) { const [e, i] = queue.shift();
+    const t0 = performance.now(); let r;
+    try { r = await (await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: e.q }) })).json(); }
+    catch { r = { status: "offline" }; }
+    const cited = (r.citations?.cited || []).some(id => e.expect?.some(x => id === x || id.startsWith(x + "(")));
+    ansRes[i] = { type: e.type, status: r.status, grounded: r.status === "answered", cited, lat: performance.now() - t0,
+      ok: e.type === "out" ? r.status === "not_covered" : (r.status === "answered" && cited) };
+    st.textContent = `${++done} / ${evals.length}`; renderEvalTable(); } };
+  await Promise.all([worker(), worker()]);
+  $("runA").disabled = false; st.textContent = `Done: ${done} questions`;
+});
+</script>
+</body>
+</html>
