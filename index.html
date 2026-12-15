@@ -42,7 +42,8 @@ header .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:
 <!-- ============ ASK ============ -->
 <style>
 .ask{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;padding:24px 0 40px;align-items:start}
-.thread{display:flex;flex-direction:column;gap:18px;min-height:52svh}
+.thread{display:flex;flex-direction:column;gap:18px;min-height:52svh;padding-bottom:24px}
+.q{scroll-margin-top:84px}
 .intro{background:var(--panel);border-radius:22px;padding:clamp(18px,3vw,28px)}
 .intro h1{font-size:clamp(24px,3.2vw,34px)}
 .intro p{color:var(--mute);margin-top:8px;max-width:60ch}
@@ -261,6 +262,7 @@ async function ask(q) {
   }
   el.innerHTML = `<div class="meta"><span class="badge ${cls}">${label}</span>${res.trace?.latency_ms != null ? `<span class="badge mute">${(res.trace.latency_ms / 1000).toFixed(1)}s</span>` : ""}</div>${body}`;
   el.dataset.i = i; select(i);
+  const qEl = el.previousElementSibling; (qEl || el).scrollIntoView({ block: "start", behavior: "smooth" });
 }
 $("form").addEventListener("submit", e => { e.preventDefault(); const q = $("qin").value; $("qin").value = ""; ask(q); });
 $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
