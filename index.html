@@ -81,7 +81,20 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:32px}
 pre{white-space:pre-wrap;font-size:12.5px;background:var(--bg);border-radius:12px;padding:12px;max-height:320px;overflow:auto}
 @media(max-width:900px){.ask{grid-template-columns:1fr}.trace{position:static;max-height:none}}
 </style>
+<style>
+.pis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:24px}
+.pis div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.pis h2{font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.pis p{font-size:16px;line-height:1.55}
+.pis strong{color:var(--acc);font-weight:700}
+@media(max-width:900px){.pis{grid-template-columns:1fr}}
+</style>
 <main id="v-ask" class="wrap">
+  <div class="pis" aria-label="What this solves">
+    <div><h2>Problem</h2><p>Lending teams depend on RBI rules spread across long directions, and general chatbots answer confidently without sources. A wrong rule in a PRD becomes a compliance problem.</p></div>
+    <div><h2>Solution</h2><p>A copilot that searches the RBI Digital Lending Directions, answers only from the retrieved clauses with the paragraph cited, and flags any citation it didn't retrieve. If the Directions don't cover it, it says so.</p></div>
+    <div><h2>Impact</h2><p>Built to cut the search for the governing clause from <strong>hours to seconds</strong>, and to move compliance checks to the moment a product is designed.</p></div>
+  </div>
   <div class="ask">
     <section>
       <div class="thread" id="thread" aria-live="polite">
